@@ -1,0 +1,158 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent{\small\textbf{Tabla \thetablacnt:} #1}\par\medskip}
+
+\newcounter{thm}[section]
+\renewcommand{\thethm}{\thesection.\arabic{thm}}
+\newenvironment{teorema}[1][]{\refstepcounter{thm}\par\medskip\noindent\textbf{Teorema \thethm}\ifx&#1&\else\ \textbf{(#1)}\fi.\ \itshape}{\par\medskip}
+\newenvironment{proposicion}[1][]{\refstepcounter{thm}\par\medskip\noindent\textbf{Proposici\'on \thethm}\ifx&#1&\else\ \textbf{(#1)}\fi.\ \itshape}{\par\medskip}
+\newenvironment{demostracion}{\par\noindent\textit{Demostraci\'on.}\ }{\hfill$\square$\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Semiper\'iodo Exacto $8$ y Orden Multiplicativo $16$ de la Fase Gaussiana $h_{5,191}$ en $(\mathbb{Z}/191\mathbb{Z})[i]$}\\[0.6em]
+{\large Teorema \#205 del \'Indice Maestro de MILO (\path{period191})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad---\quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el marco del problema abierto de los cuadrados m\'agicos $3\times 3$ estrictamente positivos de nueve cuadrados perfectos distintos ($9/9$), y dentro del Bloque Modular 1 del C\'odigo \#1 de MILO para la familia infinita de centros triprimos $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$), se presenta y certifica formalmente en Lean 4.36.0 + Mathlib el Teorema \#205 (\path{period191}). El resultado establece que la fase gaussiana normalizada $h_{5,191} = (15, 106) \in (\mathbb{Z}/191\mathbb{Z})[i]$ asociada a $(1 + 2i)^4 / 25$ cumple $h_{5,191}^8 = (-1, 0)$ y $h_{5,191}^{16} = (1, 0)$. Se certifican adem\'as cinco motores estructurales: normalizaci\'on exacta y norma unitaria en el c\'irculo $U_1(\mathbb{F}_{191}[i])$ de orden $192$; minimalidad exacta del orden $16$ y del semiper\'iodo $8$ con $h_{5,191}^4 = (0, -1)$; colapso universal de todo exponente $a \in \mathbb{N}$ a ocho fases con signo; preservaci\'on inductiva de la norma unitaria; y contraste estructural con el m\'odulo $7$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados m\'agicos de cuadrados $3\times 3$, nivel triprimo $N_3$, familia $L = 5^a \cdot 17 \cdot 661$, enteros gaussianos m\'odulo $191$, ra\'iz $16$-\'esima primitiva, reducci\'on de exponentes, verificaci\'on formal Lean 4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema de los cuadrados m\'agicos de cuadrados $3\times 3$ pregunta si existen nueve enteros positivos distintos $z_1, \dots, z_9 \in \mathbb{Z}_{>0}$, primitivos, cuyos cuadrados $+z_i^2 > 0$ cumplan las ocho sumas m\'agicas iguales a $3E^2$. La bibliograf\'ia cl\'asica —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome y Yamagishi~\cite{RomeYamagishi2021}, y Auel y Singer~\cite{AuelSinger2023}— traduce estas condiciones a factorizaciones en el anillo de enteros gaussianos $\mathbb{Z}[i]$ y a curvas el\'ipticas.
+
+En el programa MILO, los niveles $N_1$ ($\omega(E)=1$) y $N_2$ ($\omega(E)=2$) est\'an cerrados incondicionalmente. Para atacar familias infinitas de centros triprimos en $N_3$ sin recorrer exponentes arbitrarios, el C\'odigo \#1 (\path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}) estudia la familia $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$) proyectando las potencias del primo gaussiano $\pi_5 = 1 + 2i$ al cuerpo cuadr\'atico finito $\mathbb{F}_{191}[i] \cong \mathbb{F}_{191^2}$ (puesto que $191 \equiv 3 \pmod 4$ es inerte en $\mathbb{Z}[i]$). La fase unitaria normalizada
+\[
+h_5 = \frac{(1 + 2i)^4}{5^2} = \frac{-7 - 24i}{25} \equiv (15, 106) \pmod{191}
+\]
+define el elemento \path{h5_191 : G (ZMod 191) := (15, 106)}. El motor que colapsa todos los exponentes $a \in \mathbb{N}$ en un n\'umero finito de clases es el Teorema \#205.
+
+\begin{teorema}[Teorema \#205 de MILO --- \path{period191}]\label{thm:205}
+En el anillo gaussiano \path{G (ZMod 191)} $= (\mathbb{Z}/191\mathbb{Z})[i]$, la fase normalizada $h_{5,191} = (15, 106)$ satisface
+\[
+\mathrm{gp}(h_{5,191}, 8) = (-1, 0) \qquad \text{y} \qquad \mathrm{gp}(h_{5,191}, 16) = (1, 0).
+\]
+\end{teorema}
+
+Adem\'as del enunciado oficial, este paquete certifica cinco motores estructurales: (i) la normalizaci\'on $25 \cdot h_{5,191} = (1 + 2i)^4$ y la norma unitaria $15^2 + 106^2 \equiv 1 \pmod{191}$; (ii) que $16$ es el orden multiplicativo exacto y $8$ el semiper\'iodo m\'inimo exacto, con $h_{5,191}^4 = (0, -1)$; (iii) la reducci\'on universal para **todo exponente $a \in \mathbb{N}$** a $16$ fases (\path{a % 16}) y a $8$ fases con signo (\path{a % 8}), junto con la inversi\'on exacta $h_{5,191}^{a+8} = -h_{5,191}^a$; (iv) la preservaci\'on inductiva de la norma unitaria para todo $a \in \mathbb{N}$; y (v) el contraste con $h_{5,7} = (0,1)$ m\'odulo $7$ y la distinci\'on por pares de las $8$ clases con signo.
+
+\medskip\noindent\textbf{Delimitaci\'on honesta del alcance.} El Teorema~\ref{thm:205} certifica incondicionalmente el orden $16$ y semiper\'iodo $8$ de $h_{5,191}$ en $(\mathbb{Z}/191\mathbb{Z})[i]$, reduciendo todo exponente $a \in \mathbb{N}$ de la familia $L = 5^a \cdot 17 \cdot 661$ a ocho clases con signo m\'odulo $191$. Es el motor de colapso de exponentes del Bloque 1 del C\'odigo \#1; no cierra por s\'i solo todo el nivel triprimo $N_3$ ni resuelve el problema global $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Norma unitaria, orden exacto $16$ y reducci\'on universal (Motores 1--4)}
+
+Como $191 \equiv 3 \pmod 4$ es primo, el subgrupo del c\'irculo unitario $U_1(\mathbb{F}_{191}[i]) = \{(x,y) \in \mathbb{F}_{191}^2 : x^2 + y^2 = 1\}$ es un grupo c\'iclico de orden $191 + 1 = 192 = 2^6 \cdot 3 = 16 \cdot 12$. La fase $h_{5,191} = (15, 106)$ cumple $15^2 + 106^2 = 11\,461 = 60\cdot 191 + 1 \equiv 1 \pmod{191}$, perteneciendo a $U_1(\mathbb{F}_{191}[i])$.
+
+\begin{proposicion}[Motores 1, 2, 3 y 4]\label{prop:m14}
+En $(\mathbb{Z}/191\mathbb{Z})[i]$ se cumplen simult\'aneamente:
+\begin{enumerate}
+\item (\path{normalizacion_y_norma_unitaria_h5_191}): $25 \cdot h_{5,191} = (1+2i)^4$, $N(h_{5,191}) = 1$ y $h_{5,191} \cdot \overline{h_{5,191}} = (1, 0)$.
+\item (\path{orden_exacto_16_y_semiperiodo_8_h5_191}): para todo $1 \le k \le 15$, $h_{5,191}^k \neq (1, 0)$; para todo $0 \le k \le 7$, $h_{5,191}^k \neq (-1, 0)$; y $h_{5,191}^4 = (0, -1) = (0, 190)$.
+\item (\path{reduccion_universal_mod16_y_mod8_con_signo}): para todo $a \in \mathbb{N}$, $h_{5,191}^a = h_{5,191}^{a \bmod 16}$, $h_{5,191}^{a+8} = -h_{5,191}^a$, y $h_{5,191}^a = \pm h_{5,191}^{a \bmod 8}$.
+\item (\path{preservacion_norma_unitaria_toda_potencia_191}): para todo $a \in \mathbb{N}$, $N(h_{5,191}^a) = 1$ y $h_{5,191}^a \cdot \overline{h_{5,191}^a} = (1, 0)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{demostracion}
+Las partes (1) y (2) se verifican por aritm\'etica exacta en $\mathbb{Z}/191\mathbb{Z}$ (Tabla 1). Para (3), escribiendo $a = (a \bmod 16) + 16\lfloor a/16 \rfloor$ y usando $h_{5,191}^{16} = (1,0)$ se obtiene $h_{5,191}^a = h_{5,191}^{a \bmod 16}$; como $a \bmod 16$ es igual a $a \bmod 8$ o a $(a \bmod 8) + 8$, y $h_{5,191}^8 = (-1,0)$ invierte el signo, resulta $h_{5,191}^a = \pm h_{5,191}^{a \bmod 8}$. Para (4), la identidad de Brahmagupta-Fibonacci $N(zw) = N(z)N(w)$ y $N(h_{5,191}) = 1$ prueban $N(h_{5,191}^a) = 1$ por inducci\'on sobre $a \in \mathbb{N}$.
+\end{demostracion}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c||c|c|c|c|}
+\hline
+\textbf{$k$} & \textbf{$h_{5,191}^k$} & \textbf{$-h_{5,191}^k = h_{5,191}^{k+8}$} & \textbf{$N \bmod 191$} & \textbf{$k$} & \textbf{$h_{5,191}^k$} & \textbf{$-h_{5,191}^k = h_{5,191}^{k+8}$} & \textbf{$N \bmod 191$} \\
+\hline
+$0$ & $(1, 0)$ & $(190, 0)$ & $1$ & $4$ & $(0, 190)$ & $(0, 1)$ & $1$ \\
+$1$ & $(15, 106)$ & $(176, 85)$ & $1$ & $5$ & $(106, 176)$ & $(85, 15)$ & $1$ \\
+$2$ & $(67, 124)$ & $(124, 67)$ & $1$ & $6$ & $(124, 124)$ & $(67, 67)$ & $1$ \\
+$3$ & $(85, 176)$ & $(106, 15)$ & $1$ & $7$ & $(176, 106)$ & $(15, 85)$ & $1$ \\
+\hline
+\end{tabular}
+\tablacaption{\'Orbita completa de orden $16$ de $h_{5,191} = (15, 106)$ en $U_1(\mathbb{F}_{191}[i])$, verificada en Lean 4 y SymPy.}
+\end{center}
+
+El Motor 5 (\path{necesidad_y_contraste_semiperiodo_205}) certifica que las ocho clases $k = 0, \dots, 7$ son distintas dos a dos y no opuestas entre s\'i, que $k = 4$ no basta como semiper\'iodo ($h_{5,191}^4 = (0, 190) = -i \neq \pm 1$), y contrasta con el primo inerte $p = 7$ ($7 + 1 = 8$), donde $h_{5,7} = (0, 1)$ tiene semiper\'iodo $2$ y per\'iodo $4$. La secuencia exacta hasta $k = 4$ revela la raz\'on aritm\'etica del orden $16$:
+\begin{align*}
+h_{5,191}^2 &= (15^2 - 106^2,\ 2\cdot 15\cdot 106) = (-11\,011,\ 3180) \equiv (67, 124) = 67(1 - i) \pmod{191}, \\
+h_{5,191}^4 &= \bigl(67(1-i)\bigr)^2 = 4489(-2i) \equiv 96(-2i) = -192i \equiv -i = (0, 190) \pmod{191},
+\end{align*}
+de donde $h_{5,191}^8 = (-i)^2 = (-1, 0)$ y $h_{5,191}^{16} = (-1, 0)^2 = (1, 0)$. La Tabla 2 resume el contraste entre los dos m\'odulos inertes del C\'odigo \#1:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|p{4.6cm}|}
+\hline
+\textbf{Primo $p$} & \textbf{$|U_1(\mathbb{F}_p[i])|$} & \textbf{Fase $h_{5,p}$} & \textbf{Semiper\'iodo} & \textbf{Orden} & \textbf{Estructura de la \'orbita} \\
+\hline
+$7$ & $8 = 2^3$ & $(0, 1) = i$ & $2$ & $4$ & $2$ clases con signo ($\{1, i\}$). \\
+$191$ & $192 = 2^6 \cdot 3$ & $(15, 106)$ & $8$ & $16$ & $8$ clases con signo ($h^4 = -i$, \#205). \\
+\hline
+\end{tabular}
+\tablacaption{Contraste estructural de la fase normalizada $h_{5,p}$ en los primos inertes $p = 7$ y $p = 191$.}
+\end{center}
+
+\section{Papel en el cierre modular del C\'odigo \#1 ($L = 5^a \cdot 17 \cdot 661$)}
+
+En la familia infinita $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$), las fases normalizadas m\'odulo $191$ de los tres primos del centro son $h_{5,191} = (15, 106)$, $h_{17,191} = (179, 95)$ (asociada a $(1 + 4i)^4 / 17^2$) y $h_{661,191} = (48, 84)$ (asociada a $(6 + 25i)^4 / 661^2$). Al variar el exponente $a \in \mathbb{N}$ y el nivel de descenso $k \le a$ en la rama $c = 2$, la expresi\'on $h_{5,191}^{a - k}$ recorre inicialmente una familia infinita de potencias. Gracias al Teorema~\ref{thm:205} y al Motor 3 (\path{reduccion_universal_mod16_y_mod8_con_signo}), combinados con la congruencia $(a - k) \bmod 8 = (a \bmod 8 + 8 - k \bmod 8) \bmod 8$, todos los pares infinitos $(a, k)$ con $k \le a$ colapsan exactamente a $8 \times 8 = 64$ clases finitas con signo en $(\mathbb{Z}/191\mathbb{Z})[i]$, permitiendo la exclusi\'on modular completa sin barrer exponentes.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La compilaci\'on en serie en Lean 4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) produjo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con cero errores, cero advertencias, cero \path{sorry}, cero \path{sorryAx}, sin \path{native_decide} y solo axiomas est\'andar. La verificaci\'on independiente en SymPy 1.14.0 (\path{PRUEBAS/verificar_teorema_205_sympy.py}) devolvi\'o \path{ALL_OK}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.7cm}|p{3.8cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico certificado} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{period191} & Teorema \#205 oficial ($h_{5,191}^8 = -1, h_{5,191}^{16} = 1$). & \path{propext, Quot.sound} \\
+\path{normalizacion_y_norma_unitaria_h5_191} & Motor 1: $25 h_{5,191} = (1+2i)^4$ y $N = 1$. & \path{propext, Quot.sound} \\
+\path{orden_exacto_16_y_semiperiodo_8_h5_191} & Motor 2: orden exacto $16$ y semiper\'iodo $8$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{reduccion_universal_mod16_y_mod8_con_signo} & Motor 3: colapso universal para todo $a \in \mathbb{N}$. & \path{propext, Quot.sound} \\
+\path{preservacion_norma_unitaria_toda_potencia_191} & Motor 4: $N(h_{5,191}^a) = 1$ para todo $a \in \mathbb{N}$. & \path{propext, Quot.sound} \\
+\path{necesidad_y_contraste_semiperiodo_205} & Motor 5: contraste mod $7$ y distinci\'on de \'orbita. & \path{propext, Classical.choice, Quot.sound} \\
+\path{teorema_205_maestro} & S\'intesis unificada del paquete \#205. & \path{propext, Classical.choice, Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean 4.36.0 + Mathlib para el Teorema \#205.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A. Bremner, \textit{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} A. J. Cain, \textit{Nine Squares: A Survey of the $3\times 3$ Magic Square of Squares Problem}, manuscrito de revisi\'on, 2019.
+\bibitem{RomeYamagishi2021} N. Rome y S. Yamagishi, \textit{On the existence of magic squares of squares}, arXiv:2109.13946, 2021.
+\bibitem{AuelSinger2023} A. Auel y M. Singer, \textit{Rational points on magic squares of squares}, manuscrito, 2023.
+\bibitem{MILOFuente} Proyecto MILO, \textit{M\'odulo formal \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}}, l\'inea 93 (C\'odigo \#1), 2026.
+\bibitem{MILODemo205} G. A. Rojas Avil\'es, \textit{Demostraci\'on completa del Teorema \#205 de MILO (\path{Demostracion_Completa_Teorema_205.pdf})}, paquete adjunto, 2026.
+\end{thebibliography}
+
+\end{document}

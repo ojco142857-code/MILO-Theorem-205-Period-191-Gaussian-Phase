@@ -1,0 +1,41 @@
+VERIFICACION FORMAL FINAL EN LEAN 4.36.0 + MATHLIB
+==================================================
+Teorema #205 de MILO — period191 (Codigo #1)
+Autor: Guillermo Antonio Rojas Aviles (MILO, Honda, Tolima, Colombia)
+Fecha local (Honda, Tolima): 2026-12-22 17:12:10
+Toolchain: leanprover/lean4:v4.36.0
+Fuente en proyecto: FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean (linea 93)
+
+1. EJECUCION EN SERIE (LEAN_NUM_THREADS=1, -j 1)
+------------------------------------------------
+- Modulo 1: Teorema205Period191.lean -> EXIT_CODE_1: 0
+- Modulo 2: Teorema205Period191Verificado.lean -> EXIT_CODE_2: 0
+- Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+- Procesos Lean activos al cierre (LEAN_ACTIVOS): 0
+
+2. AXIOMAS CERTIFICADOS (#print axioms)
+---------------------------------------
+- MILO.CierreFamilia_5a_17_661.Bloque1.period191
+    [propext, Quot.sound]
+- MILO.Teorema205.normalizacion_y_norma_unitaria_h5_191
+    [propext, Quot.sound]
+- MILO.Teorema205.orden_exacto_16_y_semiperiodo_8_h5_191
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema205.reduccion_universal_mod16_y_mod8_con_signo
+    [propext, Quot.sound]
+- MILO.Teorema205.preservacion_norma_unitaria_toda_potencia_191
+    [propext, Quot.sound]
+- MILO.Teorema205.necesidad_y_contraste_semiperiodo_205
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema205.teorema_205_maestro
+    [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACION INDEPENDIENTE EN SYMPY
+--------------------------------------
+- Script: PRUEBAS/verificar_teorema_205_sympy.py (SymPy 1.14.0)
+- Resultado: ALL_OK (25*(15,106) == (-7,-24) mod 191, norma 11461 = 60*191+1,
+  orbita completa de orden 16 con h^4 = (0, 190) = -i y h^8 = (-1, 0)).
+
+4. ESTADO FINAL
+---------------
+CERTIFICADO INCONDICIONALMENTE EN LEAN 4.36.0 + MATHLIB (EXCLUSIVAMENTE AXIOMAS ESTANDAR).
